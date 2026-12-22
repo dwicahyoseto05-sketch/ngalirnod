@@ -1,0 +1,18 @@
+{
+  "name": "ngalir",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pemesanan per meja dan dashboard admin NGALIR. Coffee and Journey",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
