@@ -1,5 +1,5 @@
-import { $, esc, rp, PAY, CATS, tanggal, jam, photo, waves, mark, api, toast } from './util.js';
-import { qrSrc } from './backend.js';
+import { $, esc, rp, PAY, CATS, tanggal, jam, photo, waves, mark, api, toast } from './util.js?v=0c2664fd';
+import { qrSrc } from './backend.js?v=0c2664fd';
 
 const app = $('#app'), side = $('#side'), dlg = $('#dlg');
 let me, poll, data, range = 'mingguan', cat = 'Semua', search = '';

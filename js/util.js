@@ -1,4 +1,4 @@
-export { api } from './backend.js';
+export { api } from './backend.js?v=0c2664fd';
 export const $ = (s, el = document) => el.querySelector(s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const rp = (n) => `Rp ${Number(n).toLocaleString('id-ID')}`;

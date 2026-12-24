@@ -1,4 +1,4 @@
-import { $, esc, rp, PAY, CATS, tanggal, jam, photo, waves, mark, api, toast } from './util.js';
+import { $, esc, rp, PAY, CATS, tanggal, jam, photo, waves, mark, api, toast } from './util.js?v=0c2664fd';
 
 const app = $('#app'), nav = $('#nav');
 // Diisi server dari QR yang discan.
