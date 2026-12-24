@@ -17,7 +17,7 @@ Buka http://localhost:3000/admin, lalu cetak QR dari menu Barcode Meja.
 
 ## Tentang versi demo
 
-GitHub Pages tidak menjalankan server, jadi `demo/backend.js` menggantikan `server.js` dan SQLite di browser. HP dan layar barista disambungkan lewat [ntfy.sh](https://ntfy.sh).
+GitHub Pages tidak menjalankan server, jadi `demo/backend.js` menggantikan `server.js` dan SQLite di browser. HP dan layar barista disambungkan lewat broker MQTT publik milik [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) dan [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/).
 
 - Data, akun, dan pesanan demo bersifat publik. Jangan dipakai untuk data sungguhan.
 - Data kembali ke awal setelah 12 jam.

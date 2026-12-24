@@ -1,7 +1,8 @@
 // Pengganti server untuk demo di GitHub Pages, yang tidak bisa menjalankan Node.js.
-// Setiap perubahan menjadi satu kejadian di ntfy.sh. Tiap perangkat memutar ulang kejadian yang sama, jadi isinya ikut sama.
-// Semua orang bisa membaca topik ini. Jangan dipakai untuk data sungguhan.
-import { TOPIC, RELAY, KEYS, USERS, BASE } from './config.js';
+// Setiap perubahan menjadi satu kejadian di broker MQTT publik. Tiap perangkat memutar ulang kejadian yang sama, jadi isinya ikut sama.
+// Semua orang bisa membaca kejadian ini. Jangan dipakai untuk data sungguhan.
+import { TOPIC, BROKERS, KEYS, USERS, BASE } from './config.js';
+import { relay } from './relay.js';
 import QRCode from './qrcode.js';
 
 const DAY = 86400000, KEEP = 12 * 3600000;
@@ -148,47 +149,27 @@ const APPLY = {
 };
 
 let events = load('ngalir-kejadian', []), state;
+const fresh = (m) => m && /^[a-z0-9]{16,40}$/.test(m.id) && Number.isFinite(m.time) && m.time > Date.now() - KEEP && m.time < Date.now() + DAY && m.e && Object.hasOwn(APPLY, m.e.t);
 function rebuild() {
-  events = events.filter((m) => m.time * 1000 > Date.now() - KEEP).sort((a, b) => a.time - b.time || (a.id < b.id ? -1 : 1));
+  events = events.filter(fresh).sort((a, b) => a.time - b.time || (a.id < b.id ? -1 : 1));
   state = seed();
-  for (const m of events) try { APPLY[m.e.t](state, m.e, m.time * 1000); } catch { /* kejadian tidak sah dilewati */ }
+  for (const m of events) try { APPLY[m.e.t](state, m.e, m.time); } catch { /* kejadian tidak sah dilewati */ }
 }
-function ingest(list) {
-  const known = new Set(events.map((m) => m.id));
-  let added = false;
-  for (const m of list) {
-    if (m.event !== 'message' || known.has(m.id)) continue;
-    try { const e = JSON.parse(m.message); if (e && Object.hasOwn(APPLY, e.t)) { events.push({ id: m.id, time: m.time, e }); known.add(m.id); added = true; } } catch { /* bukan pesan kita */ }
-  }
-  if (added) { rebuild(); store('ngalir-kejadian', events); }
+function ingest(m) {
+  if (!fresh(m) || events.some((x) => x.id === m.id)) return;
+  events.push({ id: m.id, time: m.time, e: m.e }); rebuild(); store('ngalir-kejadian', events);
 }
 rebuild();
 
 /* ---------- sambungan antar perangkat ---------- */
-async function catchUp() {
-  const r = await fetch(`${RELAY}/${TOPIC}/json?poll=1&since=12h`);
-  if (r.ok) ingest((await r.text()).split('\n').filter(Boolean).map((l) => JSON.parse(l)));
-}
-let stream;
-function connect() {
-  stream?.close();
-  stream = new EventSource(`${RELAY}/${TOPIC}/sse?since=${events.at(-1)?.id || '12h'}`);
-  stream.onmessage = (m) => { try { ingest([JSON.parse(m.data)]); } catch { /* abaikan */ } };
-  stream.onerror = () => { if (stream.readyState === EventSource.CLOSED) setTimeout(connect, 5000); };
-}
-const ready = Promise.race([catchUp().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]).then(connect);
-// Android memutus sambungan saat layar mati. Kejar yang terlewat begitu halaman dibuka lagi.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp().catch(() => {}).then(connect); });
-
+const line = relay(BROKERS, TOPIC, (text) => { try { ingest(JSON.parse(text)); } catch { /* bukan pesan kita */ } });
+const ready = line.ready.then(() => new Promise((r) => setTimeout(r, 500))); // beri waktu kejadian lama masuk
 async function commit(e) {
-  APPLY[e.t](structuredClone(state), e, Date.now()); // tolak dulu di sini kalau tidak sah
-  const body = JSON.stringify(e);
-  if (new Blob([body]).size > 3800) bad('Datanya terlalu panjang.');
-  let r;
-  try { r = await fetch(`${RELAY}/${TOPIC}`, { method: 'POST', body }); } catch { bad('Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.', 503); }
-  if (r.status === 429) bad('Terlalu banyak permintaan. Coba lagi sebentar lagi.', 429);
-  if (!r.ok) bad('Pesan gagal dikirim. Coba lagi.', 502);
-  ingest([await r.json()]);
+  // Jam tiap HP bisa beda. Kejadian baru selalu ditaruh setelah kejadian terakhir yang sudah dilihat.
+  const m = { id: Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''), time: Math.max(Date.now(), (events.at(-1)?.time || 0) + 1), e };
+  APPLY[e.t](structuredClone(state), e, m.time); // tolak dulu di sini kalau tidak sah
+  try { await line.publish(m.id, JSON.stringify(m), KEEP / 1000); } catch { bad('Tidak bisa terhubung. Periksa koneksi internet lalu coba lagi.', 503); }
+  ingest(m);
   return { ok: true };
 }
 

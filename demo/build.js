@@ -2,7 +2,7 @@
 // Membuat website demo statis untuk branch gh-pages: npm run demo
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), { execFileSync } = require('node:child_process');
 const root = path.join(__dirname, '..'), out = path.resolve(process.argv[2] || path.join(root, 'dist'));
-const BASE = process.env.BASE || '/ngalirnod/', RELAY = process.env.RELAY || 'https://ntfy.sh';
+const BASE = process.env.BASE || '/ngalirnod/', BROKERS = (process.env.BROKERS || 'wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt').split(',');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.writeFileSync(path.join(out, f), s); };
 // Penggantian yang tidak ketemu harus gagal, supaya demo tidak diam-diam rusak saat kode utama berubah.
@@ -15,10 +15,10 @@ write('css/base.css', swap(read('public/css/base.css'), [['url(/fonts/', 'url(..
 // Data demo ini terlihat publik di browser, jadi jangan pakai kunci atau kata sandi sungguhan.
 const key = (n) => crypto.createHmac('sha256', 'ngalir-demo-2026').update(`meja-${n}`).digest('hex').slice(0, 16);
 const user = (id, name, role, password) => ({ id, name, username: role, role, hash: crypto.createHash('sha256').update(`ngalir:${role}:${password}`).digest('hex') });
-write('js/config.js', `export const BASE = ${JSON.stringify(BASE)}, RELAY = ${JSON.stringify(RELAY)}, TOPIC = 'ngalir-demo-7c1e94b2a6';
+write('js/config.js', `export const BASE = ${JSON.stringify(BASE)}, BROKERS = ${JSON.stringify(BROKERS)}, TOPIC = 'ngalir-demo-7c1e94b2a6';
 export const KEYS = ${JSON.stringify(Array.from({ length: 50 }, (_, i) => key(i + 1)))};
 export const USERS = ${JSON.stringify([user(1, 'Pemilik', 'pemilik', 'ngalir2026'), user(2, 'Kasir', 'kasir', 'kasir2026'), user(3, 'Barista', 'barista', 'barista2026')])};\n`);
-fs.copyFileSync(path.join(__dirname, 'backend.js'), path.join(out, 'js/backend.js'));
+for (const f of ['backend.js', 'relay.js']) fs.copyFileSync(path.join(__dirname, f), path.join(out, 'js', f));
 execFileSync('npx', ['-y', 'esbuild@0.25', path.join(root, 'node_modules/qrcode/lib/core/qrcode.js'), '--bundle', '--minify', '--format=esm', `--outfile=${path.join(out, 'js/qrcode.js')}`], { stdio: 'inherit', shell: process.platform === 'win32' });
 
 const util = read('public/js/util.js'), a = util.indexOf('export async function api('), b = util.indexOf('let timer;');
