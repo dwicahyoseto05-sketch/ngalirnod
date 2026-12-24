@@ -46,5 +46,11 @@ if (scan && scan.until > Date.now() && validScan(scan.table, scan.key)) {
   Object.assign(document.body.dataset, { table: scan.table, key: scan.key, left: Math.ceil((scan.until - Date.now()) / 1000) });
   import('./app.js');
 } else document.querySelector('#app').innerHTML = '<h1>Halaman ini belum bisa dibuka</h1><p>Pindai kode QR di meja.</p><a class="btn" href="${BASE}">Lihat QR demo</a>';\n`);
+// Nomor versi dari isi berkas, supaya browser tidak mencampur versi lama dari cache dengan versi baru.
+const scripts = fs.readdirSync(path.join(out, 'js')), css = fs.readdirSync(path.join(out, 'css'));
+const files = [...scripts.map((f) => `js/${f}`), ...css.map((f) => `css/${f}`)], pages = ['index.html', 'admin/index.html', 'barista/index.html', 'pesan/index.html'];
+const text = (f) => fs.readFileSync(path.join(out, f), 'utf8');
+const version = crypto.createHash('sha256').update(files.map(text).join('')).digest('hex').slice(0, 8);
+for (const f of [...files.filter((x) => x.endsWith('.js') && x !== 'js/qrcode.js'), ...pages]) write(f, text(f).replace(/((?:\.|\/js|\/css)\/[\w-]+\.(?:js|css))(['"])/g, `$1?v=${version}$2`));
 write('.nojekyll', '');
 console.log(`Demo siap di ${out}`);
