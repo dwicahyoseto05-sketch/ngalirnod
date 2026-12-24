@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a39b8">
+<title>Demo NGALIR. Coffee and Journey</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/css/base.css">
+<style>
+main { max-width: 420px; margin: 0 auto; padding: 28px 20px 40px; text-align: center; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; margin-bottom: 20px; }
+.brand .mark { width: 40px; height: 40px; }
+#qr { display: block; width: 100%; aspect-ratio: 1; }
+.card { margin: 18px 0; }
+.btn { width: 100%; margin-top: 10px; }
+.muted { margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+<div class="brand" id="brand">NGALIR.</div>
+<h1>Pesan dari Meja 5</h1>
+<p class="muted">Pindai dengan kamera HP. Sudah buka di HP? Tekan tombol di bawah.</p>
+<div class="card"><img id="qr" alt="QR Meja 5"></div>
+<a class="btn" id="open">Buka menu Meja 5</a>
+<a class="btn alt" href="/barista/">Layar Barista</a>
+<a class="btn alt" href="/admin/">Admin</a>
+<p class="muted">Demo tugas kuliah, bukan toko sungguhan. Pesanan dikirim lewat layanan publik, jadi jangan tulis data pribadi. Data kembali ke awal setelah 12 jam.</p>
+</main>
+<script type="module">
+import { qrSrc, tableLink } from '/js/backend.js';
+import { mark } from '/js/util.js';
+document.getElementById('brand').innerHTML = `${mark}NGALIR.`;
+document.getElementById('qr').src = qrSrc(5);
+document.getElementById('open').href = tableLink(5);
+</script>
+</body>
+</html>
