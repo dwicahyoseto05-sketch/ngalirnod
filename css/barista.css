@@ -1,0 +1,18 @@
+#top { display: flex; align-items: center; gap: 14px; padding: 14px 24px; background: var(--navy); color: #fff; }
+#top .mark { width: 40px; flex: none; }
+#top h1 { font-size: 24px; margin-right: auto; }
+#top a, #top button { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; text-decoration: none; font-weight: 600; cursor: pointer; }
+#app { padding: 20px 24px; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.col { display: grid; gap: 14px; }
+.col > .row { padding: 0 4px; }
+.col h2 { font-size: 19px; }
+.order { display: grid; gap: 12px; }
+.order h3 { font: 600 28px/1.1 Fraunces, serif; }
+.order.new { border: 2px solid var(--royal); }
+.order ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 19px; overflow-wrap: anywhere; }
+.order li { display: grid; grid-template-columns: 2.4ch 1fr; gap: 10px; }
+.order li b { color: var(--royal); text-align: right; }
+.note { padding: 10px 14px; border-radius: 12px; background: #fff3cd; color: #5c4400; font-weight: 600; overflow-wrap: anywhere; }
+.order .btn { min-height: 56px; font-size: 18px; }
+@media (max-width: 760px) { .board { grid-template-columns: 1fr; } #app { padding: 16px; } #top { padding: 10px 16px; } }
