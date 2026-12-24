@@ -1,9 +1,9 @@
 // Pengganti server untuk demo di GitHub Pages, yang tidak bisa menjalankan Node.js.
 // Setiap perubahan menjadi satu kejadian di broker MQTT publik. Tiap perangkat memutar ulang kejadian yang sama, jadi isinya ikut sama.
 // Semua orang bisa membaca kejadian ini. Jangan dipakai untuk data sungguhan.
-import { TOPIC, BROKERS, KEYS, USERS, BASE } from './config.js?v=0c2664fd';
-import { relay } from './relay.js?v=0c2664fd';
-import QRCode from './qrcode.js?v=0c2664fd';
+import { TOPIC, BROKERS, KEYS, USERS, BASE } from './config.js?v=c519a361';
+import { relay } from './relay.js?v=c519a361';
+import QRCode from './qrcode.js?v=c519a361';
 
 const DAY = 86400000, KEEP = 12 * 3600000;
 const CATEGORIES = ['Kopi', 'Non-Kopi', 'Camilan'], RANK = { barista: 0, kasir: 1, pemilik: 2 };

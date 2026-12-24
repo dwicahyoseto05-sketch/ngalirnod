@@ -1,4 +1,4 @@
-import { $, esc, jam, mark, api, toast } from './util.js?v=0c2664fd';
+import { $, esc, jam, mark, api, toast } from './util.js?v=c519a361';
 
 const app = $('#app');
 const COLS = [['baru', 'Pesanan baru', 'diproses', 'Proses'], ['diproses', 'Sedang diproses', 'siap', 'Pesanan Siap'], ['siap', 'Siap diantar', 'selesai', 'Selesai']];

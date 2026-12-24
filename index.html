@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a39b8">
 <title>Demo NGALIR. Coffee and Journey</title>
 <link rel="icon" href="/ngalirnod/icon.svg">
-<link rel="stylesheet" href="/ngalirnod/css/base.css?v=0c2664fd">
+<link rel="stylesheet" href="/ngalirnod/css/base.css?v=c519a361">
 <style>
 main { max-width: 420px; margin: 0 auto; padding: 28px 20px 40px; text-align: center; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; margin-bottom: 20px; }
@@ -29,8 +29,8 @@ main { max-width: 420px; margin: 0 auto; padding: 28px 20px 40px; text-align: ce
 <p class="muted">Demo tugas kuliah, bukan toko sungguhan. Pesanan dikirim lewat layanan publik, jadi jangan tulis data pribadi. Data kembali ke awal setelah 12 jam.</p>
 </main>
 <script type="module">
-import { qrSrc, tableLink } from '/ngalirnod/js/backend.js?v=0c2664fd';
-import { mark } from '/ngalirnod/js/util.js?v=0c2664fd';
+import { qrSrc, tableLink } from '/ngalirnod/js/backend.js?v=c519a361';
+import { mark } from '/ngalirnod/js/util.js?v=c519a361';
 document.getElementById('brand').innerHTML = `${mark}NGALIR.`;
 document.getElementById('qr').src = qrSrc(5);
 document.getElementById('open').href = tableLink(5);

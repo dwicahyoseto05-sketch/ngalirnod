@@ -71,7 +71,7 @@ export function relay(urls, topic, onMessage) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) hidden = Date.now(); else if (Date.now() - hidden > 15000) links.forEach((l) => l.connect()); });
   addEventListener('online', () => links.forEach((l) => l.live || l.connect()));
   return {
-    ready: withTimeout(Promise.any(links.map((l) => l.up)), 5000).catch(() => {}),
+    ready: withTimeout(Promise.any(links.map((l) => l.up)), 1500).catch(() => {}),
     publish: (key, text, ttl) => withTimeout(Promise.any(links.map((l) => l.publish(key, text, ttl))), 8000),
   };
 }
